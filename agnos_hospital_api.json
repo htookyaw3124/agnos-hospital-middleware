@@ -1,0 +1,143 @@
+{
+  "info": {
+    "_postman_id": "d7e2a365-94fb-4e3a-8acf-ef420a694db0",
+    "name": "Agnos Hospital",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "43226025"
+  },
+  "item": [
+    {
+      "name": "Staff Registation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"nurse_a\",\"password\":\"pass123\",\"hospital\":\"hospital-a\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/staff/create",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "staff",
+            "create"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Staff Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"nurse_a\",\"password\":\"pass123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8000/staff/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8000",
+          "path": [
+            "staff",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Search Patient",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3ODU1MTkwMDIsImhvc3BpdGFsIjoiaG9zcGl0YWwtYSIsImlhdCI6MTc4NTQzMjYwMiwic3RhZmZfaWQiOiI4MzM3MGY4Yi1iYjg0LTQyNjQtYjk1Yi02MDg2MjZiOWRiMDAiLCJ1c2VybmFtZSI6Im51cnNlX2EifQ.3UzF_QLXUmz-sr2eVNlkzcNBYRO8T9kVXThTst5ga6Q",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer <YOUR_TOKEN>",
+            "disabled": true
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/patient/search?passport_id=0887766554",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "patient",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "passport_id",
+              "value": "0887766554"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "External Mock API",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hospital-a/patient/search/1234567890123",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hospital-a",
+            "patient",
+            "search",
+            "1234567890123"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

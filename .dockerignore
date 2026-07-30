@@ -1,0 +1,6 @@
+**/*_test.go
+.git
+.gitignore
+.env
+.env.example
+README.md
