@@ -12,6 +12,7 @@ A Hospital Middleware API built with Go and Gin Framework that allows hospital s
 ```
 
 The application follows a clean layered architecture:
+
 - **Handler** → HTTP request/response handling
 - **Service** → Business logic (authentication, search)
 - **Repository** → Database operations
@@ -55,6 +56,7 @@ docker compose up --build
 ```
 
 This starts:
+
 - **Nginx** on port 80 (reverse proxy)
 - **Go API** on port 8080
 - **PostgreSQL** on port 5432
@@ -89,6 +91,7 @@ curl -X POST http://localhost/staff/create \
 ```
 
 **Response (201):**
+
 ```json
 {
   "id": "uuid",
@@ -111,6 +114,7 @@ curl -X POST http://localhost/staff/login \
 ```
 
 **Response (200):**
+
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiIs..."
@@ -139,18 +143,25 @@ curl http://localhost/patient/search?national_id=1234567890123 \
 | email | Email address |
 
 **Response (200):**
+
 ```json
 {
   "patients": [
     {
-      "id": "uuid",
-      "first_name_th": "สมชาย",
-      "last_name_th": "ใจดี",
-      "first_name_en": "Somchai",
-      "last_name_en": "Jaidee",
-      "national_id": "1234567890123",
-      "date_of_birth": "1990-01-15",
-      "gender": "M"
+      "id": "2a173aea-44f7-4974-81cc-143c4f6e82e1",
+      "first_name_th": "สมหญิง",
+      "middle_name_th": "",
+      "last_name_th": "รักดี",
+      "first_name_en": "Somying",
+      "middle_name_en": "",
+      "last_name_en": "Rakdee",
+      "date_of_birth": "1985-05-15",
+      "patient_hn": "HN-002",
+      "national_id": "",
+      "passport_id": "AB1234567",
+      "phone_number": "0898765432",
+      "email": "somying@example.com",
+      "gender": "F"
     }
   ]
 }
@@ -164,31 +175,33 @@ go test ./... -v -cover
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| DB_HOST | localhost | PostgreSQL host |
-| DB_PORT | 5432 | PostgreSQL port |
-| DB_USER | postgres | PostgreSQL user |
-| DB_PASSWORD | postgres | PostgreSQL password |
-| DB_NAME | hospital_middleware | Database name |
-| JWT_SECRET | agnos-dev-secret-key | JWT signing secret |
-| SERVER_PORT | 8080 | API server port |
+| Variable    | Default              | Description         |
+| ----------- | -------------------- | ------------------- |
+| DB_HOST     | localhost            | PostgreSQL host     |
+| DB_PORT     | 5432                 | PostgreSQL port     |
+| DB_USER     | postgres             | PostgreSQL user     |
+| DB_PASSWORD | postgres             | PostgreSQL password |
+| DB_NAME     | hospital_middleware  | Database name       |
+| JWT_SECRET  | agnos-dev-secret-key | JWT signing secret  |
+| SERVER_PORT | 8080                 | API server port     |
 
 ## Architectural Decisions
 
 ### Handling External Data (Hospital A API)
 
-A key architectural consideration for this middleware is how to handle the patient data fetched from external sources (e.g., Hospital A API). 
+A key architectural consideration for this middleware is how to handle the patient data fetched from external sources (e.g., Hospital A API).
 
 **Decision:** The system is designed to seamlessly merge external API data on the fly. However, for production scalability, **storing this external data in the local database** is recommended over storing it in flat files (JSON/CSV).
 
 **Why a Database Table is preferred over Files:**
+
 1. **Performance & Searchability:** Querying local database tables allows for advanced SQL queries (like partial name matching with `ILIKE`). Flat files require loading entirely into memory to search.
 2. **Reliability:** Caching external API responses in the database ensures the middleware remains functional even if the external Hospital API goes offline.
 3. **Concurrency:** Databases handle thousands of concurrent read/write locks gracefully. Flat file caches often suffer from race conditions or lock errors under heavy concurrent load.
 
 **Implementation Strategy (Read-Through Cache):**
 If this system were to be expanded, the ideal pattern would be:
+
 1. Search the local database first.
 2. On cache miss (or if data is stale), fetch from the external API.
 3. Save/Update the fetched data directly into the database.
@@ -205,6 +218,7 @@ When a staff member searches by `national_id` or `passport_id`, the middleware c
 external Hospital A API regardless of which hospital the staff member belongs to.
 
 **Rationale:**
+
 - The external HIS API is a shared upstream data source used to retrieve patient records.
   It is not a restricted internal resource — it is a federated lookup service.
 - Hospital-level access control is already fully enforced by the local database query:
@@ -216,6 +230,7 @@ external Hospital A API regardless of which hospital the staff member belongs to
   stays out of scope.
 
 **Security Summary:**
+
 ```
 Authenticated Staff → Search → Local DB (hospital-scoped) + External HIS API (shared)
                                     ↓                              ↓
